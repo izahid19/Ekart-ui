@@ -18,9 +18,8 @@ import { toast } from "sonner";
 import * as yup from "yup";
 import { useDispatch } from "react-redux";
 import { setUser } from "@/redux/userSlice";
-import { Content } from "@radix-ui/react-tabs";
 
-// ✅ Yup validation schema for login
+// Yup validation schema for login
 const loginSchema = yup.object().shape({
   email: yup
     .string()
@@ -72,7 +71,7 @@ const Login = () => {
         dispatch(setUser(userData));
       }
     } catch (error) {
-      console.error("Error fetching user:", error);
+      console.error(" Error fetching user:", error);
       toast.error(error.response?.data?.message || "Failed to fetch user");
     }
   };
@@ -88,11 +87,11 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      // ✅ Validate inputs
+      // Validate inputs
       await loginSchema.validate(formData, { abortEarly: false });
       setIsLoading(true);
 
-      // ✅ API call
+      // API call
       const res = await axios.post(`${BASE_URL}/user/login`, formData, {
         headers: { "Content-Type": "application/json" },
       });
@@ -122,16 +121,16 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-pink-100">
-      <Card className="w-full max-w-sm shadow-lg">
-        <CardHeader>
-          <CardTitle>Welcome Back 👋</CardTitle>
-          <CardDescription>Log in to your account to continue</CardDescription>
+    <div className="flex justify-center items-center min-h-screen gradient-mesh grid-texture">
+      <Card className="w-full max-w-md card-elevated shadow-lg">
+        <CardHeader className="space-y-2">
+          <CardTitle className="text-2xl font-semibold tracking-tight">Welcome Back</CardTitle>
+          <CardDescription>Log in to your account to continue shopping</CardDescription>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={submitHandler}>
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5">
               {/* Email */}
               <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
@@ -144,7 +143,7 @@ const Login = () => {
                   onChange={handleChange}
                 />
                 {errors.email && (
-                  <p className="text-red-500 text-sm">{errors.email}</p>
+                  <p className="text-destructive text-sm">{errors.email}</p>
                 )}
               </div>
 
@@ -163,26 +162,26 @@ const Login = () => {
                   {showPassword ? (
                     <EyeOff
                       onClick={() => setShowPassword(false)}
-                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground transition-smooth w-4 h-4"
                     />
                   ) : (
                     <Eye
                       onClick={() => setShowPassword(true)}
-                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer"
+                      className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground transition-smooth w-4 h-4"
                     />
                   )}
                 </div>
                 {errors.password && (
-                  <p className="text-red-500 text-sm">{errors.password}</p>
+                  <p className="text-destructive text-sm">{errors.password}</p>
                 )}
               </div>
             </div>
 
-            <CardFooter className="flex flex-col gap-3 mt-6">
+            <CardFooter className="flex flex-col gap-4 px-0 mt-6">
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full bg-pink-500 hover:bg-pink-600"
+                className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
               >
                 {isLoading ? (
                   <>
@@ -193,18 +192,21 @@ const Login = () => {
                   "Log In"
                 )}
               </Button>
-              <p className="text-sm text-muted-foreground text-center">
-                Don’t have an account?{" "}
-                <Link to="/signup" className="text-blue-600 hover:underline">
-                  Sign up
+              
+              <div className="flex flex-col gap-3 text-center text-sm">
+                <p className="text-muted-foreground">
+                  Don't have an account?{" "}
+                  <Link to="/signup" className="text-accent hover:underline font-medium transition-smooth">
+                    Sign up
+                  </Link>
+                </p>
+                <Link
+                  to="/forgot-password"
+                  className="text-muted-foreground hover:text-foreground transition-smooth"
+                >
+                  Forgot your password?
                 </Link>
-              </p>
-              <Link
-                to="/forgot-password"
-                className="text-sm text-center text-blue-600 hover:underline"
-              >
-                Forgot your password?
-              </Link>
+              </div>
             </CardFooter>
           </form>
         </CardContent>

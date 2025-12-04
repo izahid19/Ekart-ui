@@ -1,13 +1,6 @@
 import React, { useState } from 'react'
 import { Button } from "@/components/ui/button"
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from '@/components/ui/textarea'
@@ -58,10 +51,9 @@ const AddProduct = () => {
         }
 
         productData.productImg.forEach((img) => {
-            formData.append("file", img); 
+            formData.append("file", img);
         });
 
-        
         try {
             setLoading(true)
             const res = await axios.post(`${BASE_URL}/product/add`, formData, {
@@ -83,104 +75,91 @@ const AddProduct = () => {
     }
 
     return (
-        <div className='min-h-screen bg-gray-100 py-6 sm:py-10 px-4 sm:px-6 lg:pl-[350px] lg:pr-20'>
-            <div className='max-w-4xl mx-auto lg:mx-0'>
-                {/* Page Title - Mobile */}
-                <h1 className='text-2xl font-bold text-gray-800 mb-4 lg:hidden'>Add Product</h1>
-                
-                <Card className="w-full shadow-sm">
-                    <CardHeader className='px-4 sm:px-6'>
-                        <CardTitle className='text-xl sm:text-2xl'>Add Product</CardTitle>
-                        <CardDescription className='text-sm sm:text-base'>
-                            Enter product details below
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent className='px-4 sm:px-6'>
-                        <div className="flex flex-col gap-4 sm:gap-5">
+        <div className='max-w-4xl mx-auto'>
+            <h1 className='text-3xl font-semibold tracking-tight mb-8'>Add Product</h1>
+            
+            <Card className="card-elevated">
+                <CardHeader>
+                    <CardTitle className='text-xl'>Product Details</CardTitle>
+                    <CardDescription>Enter information about the new product</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex flex-col gap-5">
+                        <div className="grid gap-2">
+                            <Label>Product Name</Label>
+                            <Input
+                                type="text"
+                                name="productName"
+                                value={productData.productName}
+                                onChange={handleChange}
+                                placeholder="Ex: iPhone 15 Pro"
+                                required
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label>Price</Label>
+                            <Input
+                                type="number"
+                                name="productPrice"
+                                value={productData.productPrice}
+                                onChange={handleChange}
+                                placeholder="Enter price"
+                                required
+                            />
+                        </div>
+                        <div className='grid grid-cols-2 gap-4'>
                             <div className="grid gap-2">
-                                <Label className='text-sm sm:text-base'>Product Name</Label>
+                                <Label>Brand</Label>
                                 <Input
                                     type="text"
-                                    name="productName"
-                                    value={productData.productName}
+                                    name="brand"
+                                    value={productData.brand}
                                     onChange={handleChange}
-                                    placeholder="Ex: iPhone 15 Pro"
+                                    placeholder="Ex: Apple"
                                     required
-                                    className='text-sm sm:text-base'
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label className='text-sm sm:text-base'>Price</Label>
+                                <Label>Category</Label>
                                 <Input
-                                    type="number"
-                                    name="productPrice"
-                                    value={productData.productPrice}
+                                    type="text"
+                                    name="category"
+                                    value={productData.category}
                                     onChange={handleChange}
-                                    placeholder="Enter price"
+                                    placeholder="Ex: Mobile"
                                     required
-                                    className='text-sm sm:text-base'
                                 />
                             </div>
-                            <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-                                <div className="grid gap-2">
-                                    <Label className='text-sm sm:text-base'>Brand</Label>
-                                    <Input
-                                        type="text"
-                                        name="brand"
-                                        value={productData.brand}
-                                        onChange={handleChange}
-                                        placeholder="Ex: Apple"
-                                        required
-                                        className='text-sm sm:text-base'
-                                    />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label className='text-sm sm:text-base'>Category</Label>
-                                    <Input
-                                        type="text"
-                                        name="category"
-                                        value={productData.category}
-                                        onChange={handleChange}
-                                        placeholder="Ex: Mobile"
-                                        required
-                                        className='text-sm sm:text-base'
-                                    />
-                                </div>
-                            </div>
-                            <div className="grid gap-2">
-                                <div className="flex items-center">
-                                    <Label className='text-sm sm:text-base'>Description</Label>
-                                </div>
-                                <Textarea
-                                    name="productDesc"
-                                    value={productData.productDesc}
-                                    onChange={handleChange}
-                                    placeholder="Enter brief description of product"
-                                    className='min-h-[100px] sm:min-h-[120px] text-sm sm:text-base'
-                                />
-                            </div>
-                            <ImageUpload productData={productData} setProductData={setProductData}/>
                         </div>
-                    </CardContent>
-                    <CardFooter className="flex-col gap-2 px-4 sm:px-6">
-                        <Button 
-                            disabled={loading} 
-                            onClick={submitHandler} 
-                            type="submit" 
-                            className="w-full bg-pink-600 hover:bg-pink-700 text-sm sm:text-base h-10 sm:h-11"
-                        >
-                            {
-                                loading ? (
-                                    <span className='flex gap-2 items-center'>
-                                        <Loader2 className='animate-spin w-4 h-4 sm:w-5 sm:h-5'/>
-                                        Please Wait
-                                    </span>
-                                ) : 'Add Product'
-                            }
-                        </Button>
-                    </CardFooter>
-                </Card>
-            </div>
+                        <div className="grid gap-2">
+                            <Label>Description</Label>
+                            <Textarea
+                                name="productDesc"
+                                value={productData.productDesc}
+                                onChange={handleChange}
+                                placeholder="Enter brief description of product"
+                                className='min-h-[120px]'
+                            />
+                        </div>
+                        <ImageUpload productData={productData} setProductData={setProductData}/>
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <Button 
+                        disabled={loading} 
+                        onClick={submitHandler} 
+                        type="submit" 
+                        className="w-full bg-accent hover:bg-accent/90 text-accent-foreground"
+                    >
+                        {loading ? (
+                            <span className='flex gap-2 items-center'>
+                                <Loader2 className='animate-spin w-5 h-5'/>
+                                Please Wait
+                            </span>
+                        ) : 'Add Product'}
+                    </Button>
+                </CardFooter>
+            </Card>
         </div>
     )
 }

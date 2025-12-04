@@ -5,11 +5,11 @@ import { Outlet } from 'react-router-dom'
 
 const Dashboard = () => {
   return (
-    <div className='flex min-h-screen bg-gray-100 pt-20'> {/* Added pt-20 for navbar spacing */}
-      <Sidebar /> {/* Desktop only */}
+    <div className='flex min-h-screen gradient-mesh pt-20'>
+      <Sidebar />
       <div className='flex-1 w-full flex flex-col'>
-        <MobileDashboardSidebar /> {/* Mobile only - at top of content */}
-        <div className='flex-1'>
+        <MobileDashboardSidebar />
+        <div className='flex-1 p-6 lg:p-8'>
           <Outlet />
         </div>
       </div>
