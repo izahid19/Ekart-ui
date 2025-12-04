@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ShoppingCart, Menu, X } from "lucide-react";
+import { ShoppingCart, Menu, X, Lock, User } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
 import {
@@ -27,9 +27,19 @@ const Navbar = () => {
   const dispatch = useDispatch();
   const [menuOpen, setMenuOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const admin = user && user.role === "admin";
   const API = `${BASE_URL}/cart`;
+
+  // Scroll effect for navbar opacity
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 80);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const loadCart = async () => {
     try {
@@ -93,27 +103,36 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="bg-pink-50 fixed w-full z-20 border-b border-pink-200 shadow-sm">
-        <div className="max-w-7xl mx-auto flex items-center justify-between py-3 px-4 sm:px-6 lg:px-8">
+      <header 
+        className={`fixed w-full z-50 border-b transition-all duration-300 ${
+          scrolled 
+            ? 'bg-background/95 backdrop-blur-sm border-border shadow-sm' 
+            : 'bg-background/60 backdrop-blur-md border-transparent'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto flex items-center justify-between py-4 px-4 sm:px-6 lg:px-8">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <img
-              src="/Ekart.png"
-              alt="Ekart"
-              className="w-[90px] sm:w-[110px]"
-            />
+          <Link to="/" className="flex items-center gap-2 group">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              E<span className="text-accent">KART</span>
+            </h1>
           </Link>
 
           {/* Mobile Icons */}
           <div className="flex items-center gap-4 md:hidden">
-            <Link to="/cart" className="relative">
-              <ShoppingCart className="w-6 h-6" />
-              <span className="bg-pink-500 rounded-full absolute text-white -top-2 -right-3 px-1.5 text-xs font-semibold">
-                {cart?.items?.length || 0}
-              </span>
+            <Link to="/cart" className="relative group">
+              <ShoppingCart className="w-6 h-6 transition-transform duration-200 group-hover:scale-110" />
+              {cart?.items?.length > 0 && (
+                <span className="bg-accent text-accent-foreground rounded-full absolute -top-2 -right-3 px-1.5 min-w-[20px] h-5 flex items-center justify-center text-xs font-semibold animate-scale-in">
+                  {cart.items.length}
+                </span>
+              )}
             </Link>
 
-            <button onClick={() => setMenuOpen(!menuOpen)}>
+            <button 
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="transition-smooth hover:opacity-70"
+            >
               {menuOpen ? (
                 <X className="w-6 h-6" />
               ) : (
@@ -124,41 +143,42 @@ const Navbar = () => {
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex gap-10 justify-between items-center">
-            <ul className="flex gap-7 items-center text-[17px] font-semibold">
-              <Link to="/products">
-                <li className="hover:text-pink-600 transition">Products</li>
-              </Link>
+            <ul className="flex gap-8 items-center text-[15px] font-medium">
+              <NavLink to="/products">Shop</NavLink>
               {user && (
-                <Link to={`/profile/${user._id}`}>
-                  <li className="hover:text-pink-600 transition">
-                    Hello, {user.firstName}
-                  </li>
-                </Link>
+                <NavLink to={`/profile/${user._id}`}>
+                  <User className="w-4 h-4 inline mr-1.5" />
+                  {user.firstName}
+                </NavLink>
               )}
               {admin && (
-                <Link to={"/dashboard/sales"}>
-                  <li className="hover:text-pink-600 transition">Dashboard</li>
-                </Link>
+                <NavLink to={"/dashboard/sales"}>Dashboard</NavLink>
               )}
             </ul>
 
             <div className="flex items-center gap-5">
-              <Link to={"/cart"} className="relative">
-                <ShoppingCart className="w-6 h-6" />
-                <span className="bg-pink-500 rounded-full absolute text-white -top-2 -right-3 px-1.5 text-xs font-semibold">
-                  {cart?.items?.length || 0}
-                </span>
+              <Link to={"/cart"} className="relative group">
+                <ShoppingCart className="w-6 h-6 transition-transform duration-200 group-hover:scale-110" />
+                {cart?.items?.length > 0 && (
+                  <span className="bg-accent text-accent-foreground rounded-full absolute -top-2 -right-3 px-1.5 min-w-[20px] h-5 flex items-center justify-center text-xs font-semibold">
+                    {cart.items.length}
+                  </span>
+                )}
               </Link>
               {user ? (
                 <Button
                   onClick={() => setShowLogoutModal(true)}
-                  className="bg-pink-600"
+                  size="sm"
+                  className="font-medium bg-red-600 hover:bg-red-700 text-white transition-smooth"
                 >
                   Logout
                 </Button>
               ) : (
                 <Link to="/login">
-                  <Button className="bg-gradient-to-tl from-blue-500 to-purple-600 text-white">
+                  <Button 
+                    size="sm"
+                    className="bg-accent hover:bg-accent/90 text-accent-foreground font-medium transition-smooth"
+                  >
                     Login
                   </Button>
                 </Link>
@@ -167,39 +187,33 @@ const Navbar = () => {
           </nav>
         </div>
 
-        {/* ✅ Mobile Dropdown Menu */}
+        {/* Mobile Dropdown Menu */}
         {menuOpen && (
-          <div className="md:hidden bg-white border-t border-pink-200 shadow-md">
-            <ul className="flex flex-col p-4 space-y-4 font-semibold text-gray-800">
-              <Link to="/products" onClick={() => setMenuOpen(false)}>
-                <li className="hover:text-pink-600 transition">Products</li>
-              </Link>
+          <div className="md:hidden bg-card border-t border-border animate-fade-up">
+            <ul className="flex flex-col p-4 space-y-3 font-medium text-foreground">
+              <MobileNavLink to="/products" onClick={() => setMenuOpen(false)}>
+                Shop
+              </MobileNavLink>
+
               {user && (
-                <Link
-                  to={`/profile/${user._id}`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <li className="hover:text-pink-600 transition">
-                    Hello, {user.firstName}
-                  </li>
-                </Link>
+                <MobileNavLink to={`/profile/${user._id}`} onClick={() => setMenuOpen(false)}>
+                  Profile
+                </MobileNavLink>
               )}
               {admin && (
-                <Link
+                <MobileNavLink
                   to="/dashboard/sales"
                   onClick={() => setMenuOpen(false)}
                 >
-                  <li className="hover:text-pink-600 transition">
-                    Dashboard
-                  </li>
-                </Link>
+                  Dashboard
+                </MobileNavLink>
               )}
 
-              <div className="flex items-center gap-3 pt-2 border-t border-gray-200">
+              <div className="flex items-center gap-3 pt-3 border-t border-border">
                 {user ? (
                   <Button
                     onClick={() => setShowLogoutModal(true)}
-                    className="bg-pink-600 w-full"
+                    className="w-full bg-red-600 hover:bg-red-700 text-white font-medium"
                   >
                     Logout
                   </Button>
@@ -209,7 +223,7 @@ const Navbar = () => {
                     onClick={() => setMenuOpen(false)}
                     className="w-full"
                   >
-                    <Button className="bg-gradient-to-tl from-blue-500 to-purple-600 text-white w-full">
+                    <Button className="bg-accent hover:bg-accent/90 text-accent-foreground w-full font-medium">
                       Login
                     </Button>
                   </Link>
@@ -230,15 +244,34 @@ const Navbar = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleLogout}>
               Yes, Logout
             </AlertDialogAction>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </>
   );
 };
+
+// Desktop Nav Link Component with underline animation
+const NavLink = ({ to, children }) => (
+  <Link to={to}>
+    <li className="relative group cursor-pointer transition-smooth hover:text-foreground text-muted-foreground">
+      {children}
+      <span className="absolute -bottom-1 left-1/2 w-0 h-0.5 bg-accent transition-all duration-200 group-hover:w-full group-hover:left-0" />
+    </li>
+  </Link>
+);
+
+// Mobile Nav Link Component
+const MobileNavLink = ({ to, onClick, children }) => (
+  <Link to={to} onClick={onClick}>
+    <li className="hover:text-accent transition-smooth py-2">
+      {children}
+    </li>
+  </Link>
+);
 
 export default Navbar;

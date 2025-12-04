@@ -12,12 +12,13 @@ const SingleProduct = () => {
   const product = products.find((item) => item._id === productId)
 
   return (
-    <div className="pt-20 pb-10 px-4 sm:px-6 max-w-7xl mx-auto">
-      <Breadcrums product={product} />
-
-      <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        <ProductImg images={product.productImg} />
-        <ProductDesc product={product} />
+    <div className="min-h-screen gradient-mesh">
+      <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <Breadcrums product={product} />
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+          <ProductImg images={product?.productImg} />
+          <ProductDesc product={product} />
+        </div>
       </div>
     </div>
   )

@@ -53,37 +53,45 @@ const ProductDesc = ({ product }) => {
   };
 
   return (
-    <div className="flex flex-col gap-4 px-2 sm:px-4">
-      <h1 className="font-bold text-2xl sm:text-4xl text-gray-800">
-        {product.productName}
-      </h1>
-      <p className="text-gray-700 text-sm sm:text-base">
-        {product.category} | {product.brand}
-      </p>
-      <h2 className="text-pink-600 font-bold text-xl sm:text-2xl">
-        ₹{product.productPrice}
-      </h2>
-      <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-        {product.productDesc}
-      </p>
-
-      <div className="flex gap-2 items-center w-full sm:w-[300px]">
-        <p className="text-gray-800 font-semibold">Quantity:</p>
-        <Input
-          type="number"
-          className="w-20 sm:w-16"
-          value={quantity}
-          min={1}
-          onChange={(e) => setQuantity(e.target.value)}
-        />
+    <div className="flex flex-col gap-6 px-2 sm:px-0">
+      <div className="space-y-3">
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight">
+          {product.productName}
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          {product.category} • {product.brand}
+        </p>
       </div>
 
-      <Button
-        onClick={() => addToCart(product._id)}
-        className="bg-pink-600 hover:bg-pink-700 text-white w-full sm:w-max mt-2"
-      >
-        <ShoppingCart className="mr-1" /> Add to Cart
-      </Button>
+      <div className="space-y-2">
+        <p className="text-3xl font-bold text-accent">
+          ₹{product.productPrice?.toLocaleString("en-IN")}
+        </p>
+        <p className="text-sm text-muted-foreground">Inclusive of all taxes</p>
+      </div>
+
+      <div className="border-t border-border pt-6">
+        <p className="text-foreground leading-relaxed">
+          {product.productDesc}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-4 pt-4">
+        <Button
+          onClick={() => addToCart(product._id)}
+          className="bg-accent hover:bg-accent/90 text-accent-foreground w-full sm:w-max"
+          size="lg"
+        >
+          <ShoppingCart className="mr-2 h-5 w-5" />
+          Add to Cart
+        </Button>
+      </div>
+
+      <div className="border-t border-border pt-6 space-y-2 text-sm text-muted-foreground">
+        <p>• Free shipping on orders over ₹50</p>
+        <p>• 30-day return policy</p>
+        <p>• Secure checkout</p>
+      </div>
     </div>
   );
 };

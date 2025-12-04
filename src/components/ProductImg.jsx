@@ -7,7 +7,7 @@ import "slick-carousel/slick/slick-theme.css";
 
 const ProductImg = ({ images }) => {
   const [mainImg, setMainImg] = useState(images[0]?.url);
-  const sliderRef = useRef(null); // 👈 reference to slider
+  const sliderRef = useRef(null);
 
   const sliderSettings = {
     dots: true,
@@ -16,7 +16,7 @@ const ProductImg = ({ images }) => {
     slidesToShow: 1,
     slidesToScroll: 1,
     arrows: false,
-    autoplay: false, // ✅ no auto-slide
+    autoplay: false,
     pauseOnHover: true,
     beforeChange: (current, next) => setMainImg(images[next]?.url),
   };
@@ -24,62 +24,63 @@ const ProductImg = ({ images }) => {
   const handleThumbnailClick = (index, imgUrl) => {
     setMainImg(imgUrl);
     if (sliderRef.current) {
-      sliderRef.current.slickGoTo(index); // 👈 move to the correct slide
+      sliderRef.current.slickGoTo(index);
     }
   };
 
   return (
     <div className="flex flex-col items-center w-full">
-      {/* ✅ Desktop view (with thumbnails on side) */}
-      <div className="hidden md:flex gap-6 justify-center items-center w-full">
-        {/* Thumbnails */}
-        <div className="flex flex-col gap-3 max-h-[500px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 pr-2">
+      {/* Desktop view - thumbnails on top */}
+      <div className="hidden md:flex flex-col gap-6 items-center w-full">
+        {/* Thumbnails on top */}
+        <div className="flex gap-3 justify-center flex-wrap max-w-[500px]">
           {images.map((img, i) => (
             <img
               key={i}
               onClick={() => handleThumbnailClick(i, img.url)}
               src={img.url}
               alt={`thumb-${i}`}
-              className={`cursor-pointer w-16 h-16 border rounded-md object-cover shadow-sm transition-all duration-200 ${
+              className={`cursor-pointer w-20 h-20 border rounded-md object-cover shadow-sm transition-all duration-200 ${
                 mainImg === img.url
-                  ? "ring-2 ring-pink-600 scale-105"
-                  : "hover:scale-105"
+                  ? "ring-2 ring-accent scale-105"
+                  : "hover:scale-105 hover:border-accent/50"
               }`}
             />
           ))}
         </div>
 
-        {/* Main Image */}
+        {/* Main Image below */}
         <div className="flex justify-center items-center">
           <Zoom>
             <img
               src={mainImg}
               alt="main product"
-              className="w-[400px] lg:w-[480px] border shadow-lg rounded-md object-contain max-h-[500px]"
+              className="w-full max-w-[500px] lg:max-w-[600px] border shadow-lg rounded-lg object-contain max-h-[500px]"
             />
           </Zoom>
         </div>
       </div>
 
-      {/* ✅ Mobile & Tablet view (swipe + thumbnails below) */}
-      <div className="block md:hidden w-full flex flex-col items-center">
-        {/* Thumbnails below */}
+      {/* Mobile view - thumbnails on top, swipeable images below */}
+      <div className="flex md:hidden w-full flex-col items-center">
+        {/* Thumbnails on top */}
         <div className="flex justify-center gap-2 mb-6 flex-wrap">
           {images.map((img, i) => (
             <img
               key={i}
               src={img.url}
               alt={`thumb-${i}`}
-              onClick={() => handleThumbnailClick(i, img.url)} // 👈 synced with slider
+              onClick={() => handleThumbnailClick(i, img.url)}
               className={`w-14 h-14 border rounded-md object-cover shadow-sm cursor-pointer transition-all duration-200 ${
                 mainImg === img.url
-                  ? "ring-2 ring-pink-600 scale-110"
+                  ? "ring-2 ring-accent scale-110"
                   : "hover:scale-105"
               }`}
             />
           ))}
         </div>
-        {/* Swipeable main images */}
+        
+        {/* Swipeable main images below */}
         <div className="w-full max-w-[360px] flex justify-center mt-4 mb-4">
           <Slider ref={sliderRef} {...sliderSettings} className="w-full">
             {images.map((img, i) => (
@@ -95,7 +96,6 @@ const ProductImg = ({ images }) => {
             ))}
           </Slider>
         </div>
-
       </div>
     </div>
   );

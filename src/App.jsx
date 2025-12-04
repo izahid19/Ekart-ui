@@ -1,7 +1,6 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import Home from "./pages/Home"
-import About from "./pages/Cancelation"
 import Navbar from './components/Navbar';
 import Signup from './pages/Signup';
 import Login from './pages/Login';
@@ -31,7 +30,7 @@ import AdminUsers from './pages/Admin/AdminUsers';
 import UserInfo from './pages/Admin/UserInfo';
 import ShowUserOrders from './pages/Admin/ShowUserOrders';
 import MyOrder from './pages/MyOrder';
-
+import PageLoader from './components/PageLoader';
 
 
 const router = createBrowserRouter([
@@ -99,10 +98,6 @@ const router = createBrowserRouter([
     <Footer />
     </ProtectedRoute>
     </>,
-  },
-  {
-    path: "/about",
-    element: <About />,
   },
   {
     path: "/signup",
@@ -175,12 +170,27 @@ const router = createBrowserRouter([
       {
         path: "users/:id",
         element: <><UserInfo /></>
-      },   
+      }   
     ]
   },
 ]);
 
 function App() {
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate initial loading
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (loading) {
+    return <PageLoader />;
+  }
+
   return (
     <RouterProvider router={router} />
   );

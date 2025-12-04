@@ -3,28 +3,17 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { setProducts } from '@/redux/productSlice'
 import axios from 'axios'
-import { Edit, Search, Trash2 } from 'lucide-react'
+import { Edit, Search, Trash2, Package } from 'lucide-react'
 import React, { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'sonner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useNavigate } from 'react-router-dom'
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from '@/components/ui/textarea'
 import ImageUpload from '@/components/ImageUpload'
 import { BASE_URL } from '@/utils/config'
-
 
 const AdminProduct = () => {
   const { products } = useSelector(store => store.product)
@@ -48,7 +37,6 @@ const AdminProduct = () => {
     filteredProducts = [...filteredProducts].sort((a, b) => b.productPrice - a.productPrice)
   }
 
-  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target
     setEditProduct(prev => ({
@@ -59,26 +47,20 @@ const AdminProduct = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
-
     const formData = new FormData();
-
     formData.append("productName", editProduct.productName);
     formData.append("productDesc", editProduct.productDesc);
     formData.append("productPrice", editProduct.productPrice);
     formData.append("category", editProduct.category);
     formData.append("brand", editProduct.brand);
 
-    // ✅ Add existing images' public_ids (only remaining ones in state)
     const existingImages = editProduct.productImg
       .filter((img) => !(img instanceof File) && img.public_id)
       .map((img) => img.public_id);
-
     formData.append("existingImages", JSON.stringify(existingImages));
 
-
-    // ✅ Add new files
     editProduct.productImg
-      .filter((img) => img instanceof File) // only new uploaded files
+      .filter((img) => img instanceof File)
       .forEach((file) => {
         formData.append("files", file);
       });
@@ -93,7 +75,6 @@ const AdminProduct = () => {
       if (res.data.success) {
         toast.success("Product updated successfully");
         setOpen(false)
-        // update redux state
         const updatedProducts = products.map((p) =>
           p._id === editProduct._id ? res.data.product : p
         );
@@ -102,7 +83,6 @@ const AdminProduct = () => {
     } catch (error) {
       toast.error("Something went wrong");
       console.log(error);
-
     }
   };
 
@@ -117,7 +97,6 @@ const AdminProduct = () => {
       if (res.data.success) {
         toast.success(res.data.message)
         dispatch(setProducts(remainingProducts))
-
       }
     } catch (error) {
       toast.error("Something went wrong")
@@ -125,313 +104,210 @@ const AdminProduct = () => {
   }
 
   return (
-    <div className='min-h-screen bg-gray-100 py-6 sm:py-10 px-4 sm:px-6 lg:pl-[350px] lg:pr-20'>
-      <div className='max-w-7xl mx-auto lg:mx-0'>
-        {/* Page Title - Mobile */}
-        <h1 className='text-2xl font-bold text-gray-800 mb-4 lg:hidden'>Products</h1>
+    <div className='max-w-7xl mx-auto'>
+      <h1 className='text-3xl font-semibold tracking-tight mb-8'>Products</h1>
 
-        {/* Search and Sort Controls */}
-        <div className='flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6'>
-          <div className='relative flex-1'>
-            <Input 
-              type="text"
-              placeholder="Search Product..."
-              className="w-full bg-white pr-10"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)} 
-            />
-            <Search className='absolute right-3 top-2.5 text-gray-500 w-5 h-5' />
-          </div>
-
-          <Select onValueChange={(value) => setSortOrder(value)}>
-            <SelectTrigger className="w-full sm:w-[200px] bg-white">
-              <SelectValue placeholder="Sort by price" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="lowToHigh">Price: Low to High</SelectItem>
-              <SelectItem value="highToLow">Price: High to Low</SelectItem>
-            </SelectContent>
-          </Select>
+      <div className='flex flex-col sm:flex-row gap-4 mb-6'>
+        <div className='relative flex-1'>
+          <Input 
+            type="text"
+            placeholder="Search products..."
+            className="w-full pr-10"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)} 
+          />
+          <Search className='absolute right-3 top-2.5 text-muted-foreground w-5 h-5' />
         </div>
 
-        {/* Products List */}
-        <div className='flex flex-col gap-3 sm:gap-4'>
-          {filteredProducts.length === 0 ? (
-            <Card className='p-8 text-center'>
-              <p className='text-gray-500'>No products found</p>
-            </Card>
-          ) : (
-            filteredProducts.map((product, index) => {
-              return <Card key={index} className='p-4 shadow-sm hover:shadow-md transition'>
-                <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
-                  {/* Product Info */}
-                  <div className='flex gap-3 sm:gap-4 items-start sm:items-center flex-1 min-w-0'>
-                    <img 
-                      src={product.productImg[0]?.url} 
-                      alt={product.productName} 
-                      className='w-20 h-20 sm:w-24 sm:h-24 object-cover rounded flex-shrink-0' 
-                    />
-                    <div className='flex-1 min-w-0'>
-                      <h1 className='font-bold text-sm sm:text-base text-gray-700 line-clamp-2 mb-1'>
-                        {product.productName}
-                      </h1>
-                      <p className='text-xs sm:text-sm text-gray-500'>
-                        {product.brand} • {product.category}
-                      </p>
-                      {/* Mobile Price */}
-                      <p className='font-semibold text-pink-600 mt-2 sm:hidden text-lg'>
-                        ₹{product.productPrice.toLocaleString('en-IN')}
-                      </p>
-                    </div>
-                  </div>
+        <Select onValueChange={(value) => setSortOrder(value)}>
+          <SelectTrigger className="w-full sm:w-[200px]">
+            <SelectValue placeholder="Sort by price" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="lowToHigh">Price: Low to High</SelectItem>
+            <SelectItem value="highToLow">Price: High to Low</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-                  {/* Desktop Price and Actions */}
-                  <div className='hidden sm:flex items-center gap-6'>
-                    <h1 className='font-semibold text-gray-800 text-lg min-w-[100px] text-right'>
-                      ₹{product.productPrice.toLocaleString('en-IN')}
+      <div className='flex flex-col gap-4'>
+        {filteredProducts.length === 0 ? (
+          <Card className='card-elevated p-12 text-center'>
+            <Package className="w-12 h-12 mx-auto mb-4 text-muted-foreground/50" />
+            <p className='text-muted-foreground'>No products found</p>
+          </Card>
+        ) : (
+          filteredProducts.map((product, index) => {
+            return <Card key={index} className='card-elevated card-hover p-5'>
+              <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
+                <div className='flex gap-4 items-center flex-1 min-w-0'>
+                  <img 
+                    src={product.productImg[0]?.url} 
+                    alt={product.productName} 
+                    className='w-20 h-20 object-cover rounded shrink-0' 
+                  />
+                  <div className='flex-1 min-w-0'>
+                    <h1 className='font-semibold text-base line-clamp-2 mb-1'>
+                      {product.productName}
                     </h1>
-                    <div className='flex gap-3'>
-                      <Dialog open={open} onOpenChange={setOpen}>
-                        <DialogTrigger asChild>
-                          <button
-                            onClick={() => {setOpen(true); setEditProduct(product)}}
-                            className='p-2 hover:bg-green-50 rounded-lg transition'
-                          >
-                            <Edit className='text-green-500 cursor-pointer w-5 h-5' />
-                          </button>
-                        </DialogTrigger>
-                        <DialogContent className="w-[95vw] max-w-[625px] max-h-[90vh] overflow-y-auto">
-                          <DialogHeader>
-                            <DialogTitle className='text-lg sm:text-xl'>Edit Product</DialogTitle>
-                            <DialogDescription className='text-sm'>
-                              Make changes to your product here. Click save when you&apos;re done.
-                            </DialogDescription>
-                          </DialogHeader>
-                          <div className="flex flex-col gap-3 sm:gap-4">
-                            <div className="grid gap-2">
-                              <Label className='text-sm'>Product Name</Label>
-                              <Input
-                                type="text"
-                                name="productName"
-                                value={editProduct?.productName}
-                                onChange={handleChange}
-                                placeholder="Ex: iPhone"
-                                required
-                                className='text-sm'
-                              />
-                            </div>
-                            <div className="grid gap-2">
-                              <Label className='text-sm'>Price</Label>
-                              <Input
-                                type="number"
-                                name="productPrice"
-                                value={editProduct?.productPrice}
-                                onChange={handleChange}
-                                placeholder="Enter price"
-                                required
-                                className='text-sm'
-                              />
-                            </div>
-                            <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4'>
-                              <div className="grid gap-2">
-                                <Label className='text-sm'>Brand</Label>
-                                <Input
-                                  type="text"
-                                  name="brand"
-                                  value={editProduct?.brand}
-                                  onChange={handleChange}
-                                  placeholder="Ex: Apple"
-                                  required
-                                  className='text-sm'
-                                />
-                              </div>
-                              <div className="grid gap-2">
-                                <Label className='text-sm'>Category</Label>
-                                <Input
-                                  type="text"
-                                  name="category"
-                                  value={editProduct?.category}
-                                  onChange={handleChange}
-                                  placeholder="Ex: Mobile"
-                                  required
-                                  className='text-sm'
-                                />
-                              </div>
-                            </div>
-                            <div className="grid gap-2">
-                              <Label className='text-sm'>Description</Label>
-                              <Textarea
-                                name="productDesc"
-                                value={editProduct?.productDesc}
-                                onChange={handleChange}
-                                placeholder="Enter brief description of product"
-                                className='min-h-[80px] text-sm'
-                              />
-                            </div>
-                            <ImageUpload productData={editProduct} setProductData={setEditProduct} />
-                          </div>
-                          <DialogFooter className='flex-col-reverse sm:flex-row gap-2'>
-                            <DialogClose asChild>
-                              <Button variant="outline" className='w-full sm:w-auto'>Cancel</Button>
-                            </DialogClose>
-                            <Button onClick={handleSave} type="submit" className='w-full sm:w-auto bg-pink-600'>
-                              Save changes
-                            </Button>
-                          </DialogFooter>
-                        </DialogContent>
-                      </Dialog>
-
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <button className='p-2 hover:bg-red-50 rounded-lg transition'>
-                            <Trash2 className='text-red-500 cursor-pointer w-5 h-5' />
-                          </button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent className='w-[95vw] max-w-md'>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle className='text-lg'>Delete Product?</AlertDialogTitle>
-                            <AlertDialogDescription className='text-sm'>
-                              Are you sure you want to delete this product? This action cannot be undone and will permanently remove the product from your store.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter className='flex-col-reverse sm:flex-row gap-2'>
-                            <AlertDialogAction 
-                              onClick={() => deleteProductHandler(product._id)}
-                              className='w-full sm:w-auto bg-red-600 hover:bg-red-700'
-                            >
-                              Yes, Delete
-                            </AlertDialogAction>
-                            <AlertDialogCancel className='w-full sm:w-auto mt-0'>No, Cancel</AlertDialogCancel>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
+                    <p className='text-sm text-muted-foreground'>
+                      {product.brand} • {product.category}
+                    </p>
+                    <p className='font-semibold text-accent mt-2 sm:hidden text-lg'>
+                      ₹{product.productPrice.toLocaleString('en-IN')}
+                    </p>
                   </div>
+                </div>
 
-                  {/* Mobile Actions */}
-                  <div className='flex sm:hidden gap-3 justify-end'>
+                <div className='hidden sm:flex items-center gap-6'>
+                  <h1 className='font-semibold text-lg min-w-[100px] text-right'>
+                    ₹{product.productPrice.toLocaleString('en-IN')}
+                  </h1>
+                  <div className='flex gap-2'>
                     <Dialog open={open} onOpenChange={setOpen}>
                       <DialogTrigger asChild>
-                        <button
+                        <Button
+                          variant="outline"
+                          size="icon"
                           onClick={() => {setOpen(true); setEditProduct(product)}}
-                          className='p-2.5 hover:bg-green-50 rounded-lg transition flex items-center gap-2'
                         >
-                          <Edit className='text-green-500 w-5 h-5' />
-                          <span className='text-sm font-medium text-green-600'>Edit</span>
-                        </button>
+                          <Edit className='w-4 h-4' />
+                        </Button>
                       </DialogTrigger>
-                      <DialogContent className="w-[95vw] max-w-[625px] max-h-[90vh] overflow-y-auto">
+                      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                         <DialogHeader>
-                          <DialogTitle className='text-lg sm:text-xl'>Edit Product</DialogTitle>
-                          <DialogDescription className='text-sm'>
-                            Make changes to your product here. Click save when you&apos;re done.
-                          </DialogDescription>
+                          <DialogTitle>Edit Product</DialogTitle>
+                          <DialogDescription>Make changes to your product here</DialogDescription>
                         </DialogHeader>
-                        <div className="flex flex-col gap-3 sm:gap-4">
+                        <div className="flex flex-col gap-4">
                           <div className="grid gap-2">
-                            <Label className='text-sm'>Product Name</Label>
-                            <Input
-                              type="text"
-                              name="productName"
-                              value={editProduct?.productName}
-                              onChange={handleChange}
-                              placeholder="Ex: iPhone"
-                              required
-                              className='text-sm'
-                            />
+                            <Label>Product Name</Label>
+                            <Input type="text" name="productName" value={editProduct?.productName} onChange={handleChange} required />
                           </div>
                           <div className="grid gap-2">
-                            <Label className='text-sm'>Price</Label>
-                            <Input
-                              type="number"
-                              name="productPrice"
-                              value={editProduct?.productPrice}
-                              onChange={handleChange}
-                              placeholder="Enter price"
-                              required
-                              className='text-sm'
-                            />
+                            <Label>Price</Label>
+                            <Input type="number" name="productPrice" value={editProduct?.productPrice} onChange={handleChange} required />
                           </div>
-                          <div className='grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4'>
+                          <div className='grid grid-cols-2 gap-4'>
                             <div className="grid gap-2">
-                              <Label className='text-sm'>Brand</Label>
-                              <Input
-                                type="text"
-                                name="brand"
-                                value={editProduct?.brand}
-                                onChange={handleChange}
-                                placeholder="Ex: Apple"
-                                required
-                                className='text-sm'
-                              />
+                              <Label>Brand</Label>
+                              <Input type="text" name="brand" value={editProduct?.brand} onChange={handleChange} required />
                             </div>
                             <div className="grid gap-2">
-                              <Label className='text-sm'>Category</Label>
-                              <Input
-                                type="text"
-                                name="category"
-                                value={editProduct?.category}
-                                onChange={handleChange}
-                                placeholder="Ex: Mobile"
-                                required
-                                className='text-sm'
-                              />
+                              <Label>Category</Label>
+                              <Input type="text" name="category" value={editProduct?.category} onChange={handleChange} required />
                             </div>
                           </div>
                           <div className="grid gap-2">
-                            <Label className='text-sm'>Description</Label>
-                            <Textarea
-                              name="productDesc"
-                              value={editProduct?.productDesc}
-                              onChange={handleChange}
-                              placeholder="Enter brief description of product"
-                              className='min-h-[80px] text-sm'
-                            />
+                            <Label>Description</Label>
+                            <Textarea name="productDesc" value={editProduct?.productDesc} onChange={handleChange} className='min-h-[100px]' />
                           </div>
                           <ImageUpload productData={editProduct} setProductData={setEditProduct} />
                         </div>
-                        <DialogFooter className='flex-col-reverse sm:flex-row gap-2'>
+                        <DialogFooter>
                           <DialogClose asChild>
-                            <Button variant="outline" className='w-full sm:w-auto'>Cancel</Button>
+                            <Button variant="outline">Cancel</Button>
                           </DialogClose>
-                          <Button onClick={handleSave} type="submit" className='w-full sm:w-auto bg-pink-600'>
-                            Save changes
-                          </Button>
+                          <Button onClick={handleSave} className='bg-accent hover:bg-accent/90'>Save changes</Button>
                         </DialogFooter>
                       </DialogContent>
                     </Dialog>
 
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <button className='p-2.5 hover:bg-red-50 rounded-lg transition flex items-center gap-2'>
-                          <Trash2 className='text-red-500 w-5 h-5' />
-                          <span className='text-sm font-medium text-red-600'>Delete</span>
-                        </button>
+                        <Button variant="outline" size="icon">
+                          <Trash2 className='w-4 h-4 text-red-500' />
+                        </Button>
                       </AlertDialogTrigger>
-                      <AlertDialogContent className='w-[95vw] max-w-md'>
+                      <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle className='text-lg'>Delete Product?</AlertDialogTitle>
-                          <AlertDialogDescription className='text-sm'>
-                            Are you sure you want to delete this product? This action cannot be undone and will permanently remove the product from your store.
+                          <AlertDialogTitle>Delete Product?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the product.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
-                        <AlertDialogFooter className='flex-col-reverse sm:flex-row gap-2'>
-                          <AlertDialogAction 
-                            onClick={() => deleteProductHandler(product._id)}
-                            className='w-full sm:w-auto bg-red-600 hover:bg-red-700'
-                          >
-                            Yes, Delete
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => deleteProductHandler(product._id)} className='bg-red-600 hover:bg-red-700'>
+                            Delete
                           </AlertDialogAction>
-                          <AlertDialogCancel className='w-full sm:w-auto mt-0'>No, Cancel</AlertDialogCancel>
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
                   </div>
                 </div>
-              </Card>
-            })
-          )}
-        </div>
+
+                <div className='flex sm:hidden gap-2 justify-end'>
+                  <Dialog open={open} onOpenChange={setOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm" onClick={() => {setOpen(true); setEditProduct(product)}}>
+                        <Edit className='w-4 h-4 mr-1.5' />Edit
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>Edit Product</DialogTitle>
+                      </DialogHeader>
+                      <div className="flex flex-col gap-4">
+                        <div className="grid gap-2">
+                          <Label>Product Name</Label>
+                          <Input type="text" name="productName" value={editProduct?.productName} onChange={handleChange} />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label>Price</Label>
+                          <Input type="number" name="productPrice" value={editProduct?.productPrice} onChange={handleChange} />
+                        </div>
+                        <div className='grid grid-cols-2 gap-4'>
+                          <div className="grid gap-2">
+                            <Label>Brand</Label>
+                            <Input type="text" name="brand" value={editProduct?.brand} onChange={handleChange} />
+                          </div>
+                          <div className="grid gap-2">
+                            <Label>Category</Label>
+                            <Input type="text" name="category" value={editProduct?.category} onChange={handleChange} />
+                          </div>
+                        </div>
+                        <div className="grid gap-2">
+                          <Label>Description</Label>
+                          <Textarea name="productDesc" value={editProduct?.productDesc} onChange={handleChange} className='min-h-[80px]' />
+                        </div>
+                        <ImageUpload productData={editProduct} setProductData={setEditProduct} />
+                      </div>
+                      <DialogFooter>
+                        <DialogClose asChild>
+                          <Button variant="outline">Cancel</Button>
+                        </DialogClose>
+                        <Button onClick={handleSave} className='bg-accent hover:bg-accent/90'>Save</Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <Trash2 className='w-4 h-4 mr-1.5 text-red-500' />Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className='w-[95vw]'>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Product?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => deleteProductHandler(product._id)} className='bg-red-600 hover:bg-red-700'>
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </div>
+            </Card>
+          })
+        )}
       </div>
     </div>
   )

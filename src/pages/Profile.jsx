@@ -39,17 +39,12 @@ const Profile = () => {
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     setFile(selectedFile);
-    setUpdateUser({
-      ...updateUser,
-      profilePic: URL.createObjectURL(selectedFile),
-    });
+    setUpdateUser({ ...updateUser, profilePic: URL.createObjectURL(selectedFile) });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     const accessToken = localStorage.getItem("accessToken");
-
     try {
       const formData = new FormData();
       Object.keys(updateUser).forEach((key) => {
@@ -57,16 +52,12 @@ const Profile = () => {
       });
       if (file) formData.append("file", file);
 
-      const res = await axios.put(
-        `${BASE_URL}/user/update-user/${userId}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
+      const res = await axios.put(`${BASE_URL}/user/update-user/${userId}`, formData, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "multipart/form-data",
+        },
+      });
 
       if (res.data.success) {
         toast.success(res.data.message);
@@ -79,157 +70,77 @@ const Profile = () => {
   };
 
   return (
-    <div className="pt-20 pb-10 min-h-screen bg-gray-100">
-      <Tabs
-        defaultValue="profile"
-        className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8"
-      >
-        {/* Tabs Header */}
-        <TabsList className="flex flex-wrap justify-center gap-2 bg-white rounded-lg shadow-sm p-1">
-          <TabsTrigger
-            value="profile"
-            className="px-4 py-2 data-[state=active]:bg-pink-600 data-[state=active]:text-white rounded-md transition"
-          >
-            Profile
-          </TabsTrigger>
-          <TabsTrigger
-            value="orders"
-            className="px-4 py-2 data-[state=active]:bg-pink-600 data-[state=active]:text-white rounded-md transition"
-          >
-            Orders
-          </TabsTrigger>
-        </TabsList>
+    <div className="min-h-screen gradient-mesh">
+      <div className="pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+        <Tabs defaultValue="profile" className="max-w-7xl mx-auto">
+          <TabsList className="flex justify-center gap-2 card-elevated p-1">
+            <TabsTrigger value="profile" className="px-6 py-2 data-[state=active]:bg-accent data-[state=active]:text-accent-foreground rounded-md transition-smooth">
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="orders" className="px-6 py-2 data-[state=active]:bg-accent data-[state=active]:text-accent-foreground rounded-md transition-smooth">
+              Orders
+            </TabsTrigger>
+          </TabsList>
 
-        {/* ✅ Profile Section */}
-        <TabsContent value="profile">
-          <div className="flex flex-col items-center mt-8">
-            <h1 className="font-bold mb-7 text-2xl text-gray-800 text-center">
-              Update Profile
-            </h1>
+          <TabsContent value="profile">
+            <div className="flex flex-col items-center mt-8">
+              <h1 className="text-3xl font-semibold tracking-tight mb-8 text-center">Update Profile</h1>
 
-            <div className="w-full flex flex-col lg:flex-row gap-8 lg:gap-10 items-center lg:items-start justify-center bg-white shadow-md p-6 rounded-lg">
-              {/* Profile Picture Section */}
-              <div className="flex flex-col items-center w-full sm:w-auto">
-                <img
-                  src={updateUser?.profilePic || userLogo}
-                  alt="Profile"
-                  className="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover border-4 border-pink-800"
-                />
-                <Label className="mt-4 cursor-pointer bg-pink-600 text-white px-4 py-2 rounded-lg hover:bg-pink-700 text-sm sm:text-base">
-                  Change Picture
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
-                </Label>
+              <div className="w-full flex flex-col lg:flex-row gap-10 items-center lg:items-start justify-center card-elevated p-8 rounded-lg">
+                <div className="flex flex-col items-center">
+                  <img src={updateUser?.profilePic || userLogo} alt="Profile" className="w-40 h-40 rounded-full object-cover border-4 border-accent/20" />
+                  <Label className="mt-4 cursor-pointer bg-accent hover:bg-accent/90 text-accent-foreground px-6 py-2 rounded-lg transition-smooth">
+                    Change Picture
+                    <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+                  </Label>
+                </div>
+
+                <form className="space-y-5 w-full max-w-md" onSubmit={handleSubmit}>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="block text-sm font-medium mb-2">First Name</Label>
+                      <Input type="text" name="firstName" value={updateUser.firstName} onChange={handleChange} />
+                    </div>
+                    <div>
+                      <Label className="block text-sm font-medium mb-2">Last Name</Label>
+                      <Input type="text" name="lastName" value={updateUser.lastName} onChange={handleChange} />
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="block text-sm font-medium mb-2">Email</Label>
+                    <Input type="email" name="email" value={updateUser.email} disabled className="bg-muted cursor-not-allowed" />
+                  </div>
+                  <div>
+                    <Label className="block text-sm font-medium mb-2">Phone Number</Label>
+                    <Input type="text" name="phoneNo" placeholder="Enter Your Contact Number" value={updateUser.phoneNo} onChange={handleChange} />
+                  </div>
+                  <div>
+                    <Label className="block text-sm font-medium mb-2">Address</Label>
+                    <Input type="text" name="address" placeholder="Enter Your Address" value={updateUser.address} onChange={handleChange} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label className="block text-sm font-medium mb-2">City</Label>
+                      <Input type="text" name="city" placeholder="Enter Your City" value={updateUser.city} onChange={handleChange} />
+                    </div>
+                    <div>
+                      <Label className="block text-sm font-medium mb-2">Zip Code</Label>
+                      <Input type="text" name="zipCode" placeholder="Enter Your Zip Code" value={updateUser.zipCode} onChange={handleChange} />
+                    </div>
+                  </div>
+                  <Button type="submit" className="w-full mt-6 bg-accent hover:bg-accent/90 text-accent-foreground">
+                    Update Profile
+                  </Button>
+                </form>
               </div>
-
-              {/* Profile Form */}
-              <form
-                className="space-y-4 w-full max-w-md"
-                onSubmit={handleSubmit}
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="block text-sm font-medium">First Name</Label>
-                    <Input
-                      type="text"
-                      name="firstName"
-                      value={updateUser.firstName}
-                      onChange={handleChange}
-                      className="w-full border rounded-lg px-3 py-2 mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label className="block text-sm font-medium">Last Name</Label>
-                    <Input
-                      type="text"
-                      name="lastName"
-                      value={updateUser.lastName}
-                      onChange={handleChange}
-                      className="w-full border rounded-lg px-3 py-2 mt-1"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label className="block text-sm font-medium">Email</Label>
-                  <Input
-                    type="email"
-                    name="email"
-                    value={updateUser.email}
-                    disabled
-                    className="w-full border rounded-lg px-3 py-2 mt-1 bg-gray-100 cursor-not-allowed"
-                  />
-                </div>
-
-                <div>
-                  <Label className="block text-sm font-medium">Phone Number</Label>
-                  <Input
-                    type="text"
-                    name="phoneNo"
-                    placeholder="Enter Your Contact Number"
-                    value={updateUser.phoneNo}
-                    onChange={handleChange}
-                    className="w-full border rounded-lg px-3 py-2 mt-1"
-                  />
-                </div>
-
-                <div>
-                  <Label className="block text-sm font-medium">Address</Label>
-                  <Input
-                    type="text"
-                    name="address"
-                    placeholder="Enter Your Address"
-                    value={updateUser.address}
-                    onChange={handleChange}
-                    className="w-full border rounded-lg px-3 py-2 mt-1"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="block text-sm font-medium">City</Label>
-                    <Input
-                      type="text"
-                      name="city"
-                      placeholder="Enter Your City"
-                      value={updateUser.city}
-                      onChange={handleChange}
-                      className="w-full border rounded-lg px-3 py-2 mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label className="block text-sm font-medium">Zip Code</Label>
-                    <Input
-                      type="text"
-                      name="zipCode"
-                      placeholder="Enter Your Zip Code"
-                      value={updateUser.zipCode}
-                      onChange={handleChange}
-                      className="w-full border rounded-lg px-3 py-2 mt-1"
-                    />
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full mt-4 bg-pink-600 hover:bg-pink-700 text-white font-semibold py-2 rounded-lg"
-                >
-                  Update Profile
-                </Button>
-              </form>
             </div>
-          </div>
-        </TabsContent>
+          </TabsContent>
 
-        {/* ✅ Orders Section */}
-        <TabsContent value="orders" className="mt-8">
-          <MyOrder />
-        </TabsContent>
-      </Tabs>
+          <TabsContent value="orders" className="mt-8">
+            <MyOrder />
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 };
